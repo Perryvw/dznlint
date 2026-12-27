@@ -696,7 +696,7 @@ function formatGuard(cursor: Grammar.CursorPosition<Grammar.guard_Node>, formatt
                 formatIfStatement(cursor, formatter);
                 break;
             case "illegal":
-                formatter.keyword("illegal");
+                formatIllegal(cursor.pos(), formatter);
                 break;
             case "interface_action_statement":
                 formatInterfaceActionStatement(cursor.pos(), formatter);
@@ -1086,8 +1086,7 @@ function formatCompound(cursor: Grammar.CursorPosition<Grammar.compound_Node>, f
                 break;
             case "illegal":
                 formatter.requirePrecedingNewLine();
-                formatter.keyword("illegal");
-                formatter.semicolon();
+                formatIllegal(cursor.pos(), formatter);
                 break;
             case "interface_action_statement":
                 formatter.requirePrecedingNewLine();
@@ -1221,8 +1220,7 @@ function formatOn(cursor: Grammar.CursorPosition<Grammar.on_Node>, formatter: Fo
                 formatIfStatement(cursor, formatter);
                 break;
             case "illegal":
-                formatter.keyword("illegal");
-                formatter.semicolon();
+                formatIllegal(cursor.pos(), formatter);
                 break;
             case "interface_action_statement":
                 formatInterfaceActionStatement(cursor.pos(), formatter);
@@ -1290,7 +1288,7 @@ function formatBlocking(cursor: Grammar.CursorPosition<Grammar.blocking_Node>, f
                 formatIfStatement(cursor, formatter);
                 break;
             case "illegal":
-                formatter.keyword("illegal");
+                formatIllegal(cursor.pos(), formatter);
                 break;
             case "interface_action_statement":
                 formatInterfaceActionStatement(cursor.pos(), formatter);
@@ -1531,7 +1529,7 @@ function formatDefer(cursor: Grammar.CursorPosition<Grammar.defer_Node>, formatt
                 formatIfStatement(cursor, formatter);
                 break;
             case "illegal":
-                formatter.keyword("illegal");
+                formatIllegal(cursor.pos(), formatter);
                 break;
             case "interface_action_statement":
                 formatInterfaceActionStatement(cursor.pos(), formatter);
@@ -1611,8 +1609,7 @@ function formatIfStatement(cursor: Grammar.CursorPosition<Grammar.if_statement_N
                 formatIfStatement(cursor, formatter);
                 break;
             case "illegal":
-                formatter.keyword("illegal");
-                formatter.semicolon();
+                formatIllegal(cursor.pos(), formatter);
                 break;
             case "interface_action_statement":
                 formatInterfaceActionStatement(cursor.pos(), formatter);
@@ -1648,6 +1645,35 @@ function formatIfStatement(cursor: Grammar.CursorPosition<Grammar.if_statement_N
             default:
                 assertNever(cursor);
                 throw `cannot format ifs statement child ${cursor}`;
+        }
+    } while (cursor.gotoNextSibling());
+    cursor.gotoParent();
+}
+
+function formatIllegal(cursor: Grammar.CursorPosition<Grammar.illegal_Node>, formatter: Formatter) {
+    cursor.gotoFirstChild();
+    do {
+        switch (cursor.nodeType) {
+            case "illegal":
+                formatter.keyword("illegal");
+                break;
+            case ";":
+                formatter.semicolon();
+                break;
+            // generics
+            case "comment":
+                formatComment(cursor.currentNode, formatter);
+                break;
+            case "ERROR":
+                formatter.requirePrecedingSpace();
+                formatter.verbatim(cursor.nodeText);
+                break;
+            case "whiteline":
+                formatter.whiteline();
+                break;
+            default:
+                assertNever(cursor);
+                throw `cannot format illegal child ${cursor}`;
         }
     } while (cursor.gotoNextSibling());
     cursor.gotoParent();
