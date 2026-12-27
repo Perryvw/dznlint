@@ -103,6 +103,7 @@ test("variable missing ;", async () => {
 
 test("guard missing ;", async () => {
     await testFormat({
+        verifyTreeEquality: false,
         input: `
             interface I {
                 behavior {
@@ -502,6 +503,52 @@ test("illegal statement (#65)", async () => {
                         if (def) {
                             illegal;
                         }
+                    }
+                }
+            }
+        `,
+    });
+});
+
+test("illegal statement without braces (#65)", async () => {
+    await testFormat({
+        input: `
+            interface I {
+                behavior {
+                    [a] illegal;
+                    on foo: { [b] illegal; [otherwise] illegal; }
+                    [c] on bar: [d] illegal;
+                }
+            }
+            component C {
+                behavior {
+                    on port.foo(): blocking illegal;
+                    on port.bar(): defer illegal;
+                    void abc() {
+                        if (def) illegal;
+                        else illegal;
+                    }
+                }
+            }
+        `,
+    });
+});
+
+test("comments before ;", async () => {
+    await testFormat({
+        input: `
+            enum E { A, B } // Hi
+            ;
+            component C {
+                behavior {
+                    on port.foo(): illegal /* Hello */;
+                    on port.bar(): [abc] illegal // Never
+                    ;
+                    on port.baz(): bla() // Always
+                    ;
+                    on port.bla(): {
+                        // Do nothing
+                        ;
                     }
                 }
             }

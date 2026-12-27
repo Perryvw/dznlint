@@ -258,7 +258,7 @@ export class Formatter {
         this.currentType.push(PrintingType.Enum);
     }
     public endEnum() {
-        this.output.push(";");
+        this.semicolon();
         this.popCurrentType(PrintingType.Enum);
     }
 
@@ -439,6 +439,10 @@ export class Formatter {
     }
 
     public semicolon() {
+        if (this.previousToken === Token.SingleLineComment) {
+            // On the same line the semicolon would become part of the comment
+            this.requirePrecedingNewLine();
+        }
         this.output.push(";");
         this.column++;
         this.previousToken = Token.Semicolon;

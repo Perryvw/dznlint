@@ -31,6 +31,32 @@ exports[`assure contract 1`] = `
 "
 `;
 
+exports[`comments before ; 1`] = `
+"enum E
+{
+    A,
+    B
+} // Hi
+;
+component C
+{
+    behavior
+    {
+        on port.foo(): illegal /* Hello */;
+        on port.bar(): [abc] illegal // Never
+        ;
+        on port.baz(): bla() // Always
+        ;
+        on port.bla():
+        {
+            // Do nothing
+            ;
+        }
+    }
+}
+"
+`;
+
 exports[`comments in trigger list 1`] = `
 "interface I
 {
@@ -650,7 +676,7 @@ exports[`guard missing ; 1`] = `
 {
     behavior
     {
-        [c] illegal
+        [c] illegal;
     }
 }
 "
@@ -667,6 +693,36 @@ exports[`illegal statement (#65) 1`] = `
             {
                 illegal;
             }
+        }
+    }
+}
+"
+`;
+
+exports[`illegal statement without braces (#65) 1`] = `
+"interface I
+{
+    behavior
+    {
+        [a] illegal;
+        on foo:
+        {
+            [b] illegal;
+            [otherwise] illegal;
+        }
+        [c] on bar: [d] illegal;
+    }
+}
+component C
+{
+    behavior
+    {
+        on port.foo(): blocking illegal;
+        on port.bar(): defer illegal;
+        void abc()
+        {
+            if (def) illegal;
+            else illegal;
         }
     }
 }
