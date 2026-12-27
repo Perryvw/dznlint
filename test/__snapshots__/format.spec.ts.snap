@@ -753,7 +753,7 @@ interface I /* sup */
     };
 
     /* Trailing E
-     * 
+     *
      * blala */
 }
 
@@ -972,6 +972,24 @@ exports[`trailing comments after guard 1`] = `
             // ho
         } // def
     }
+}
+"
+`;
+
+exports[`trailing whitespace in comments (#33) 1`] = `
+"interface A
+{
+    // Hello
+    in bool Bla(); // World
+    //
+    // The next line is not part of this comment \\ 
+    in bool Bar();
+    // Continued on a blank line \\ 
+    in bool Baz();
+    /* Foo
+     *
+     * Bar
+     */
 }
 "
 `;

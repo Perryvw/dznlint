@@ -266,6 +266,28 @@ test("spaces before trailing comments", async () => {
     });
 });
 
+// https://github.com/Perryvw/dznlint/issues/33
+test("trailing whitespace in comments (#33)", async () => {
+    await testFormat({
+        input: `
+            interface A {
+                // Hello \t
+                in bool Bla(); // World  \t
+                // \t
+                // The next line is not part of this comment \\ \t
+                in bool Bar();
+                // Continued on a blank line \\\r
+\t
+                in bool Baz();
+                /* Foo \t
+
+                * Bar
+                */
+            }
+        `,
+    });
+});
+
 test("namespaces", async () => {
     await testFormat({
         input: `

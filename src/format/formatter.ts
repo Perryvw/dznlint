@@ -276,7 +276,9 @@ export class Formatter {
 
     public singleLineComment(comment: string) {
         this.requirePrecedingSpace();
-        this.output.push(comment);
+        const trimmed = comment.trimEnd();
+        // Keep a space after a backslash: without it the comment would continue on the next line
+        this.output.push(trimmed.endsWith("\\") ? `${trimmed} ` : trimmed);
         this.previousToken = Token.SingleLineComment;
     }
 
@@ -284,7 +286,7 @@ export class Formatter {
         const lines = comment.split("\n").map(l => l.trim());
         if (lines.length > 0) {
             for (let i = 1; i < lines.length; i++) {
-                lines[i] = lines[i].startsWith("*") ? ` ${lines[i]}` : ` * ${lines[i]}`;
+                lines[i] = lines[i].startsWith("*") ? ` ${lines[i]}` : ` * ${lines[i]}`.trimEnd();
             }
         }
 
